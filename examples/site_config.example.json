@@ -1,0 +1,8 @@
+{
+  "dgii_ecf_enabled": 0,
+  "dgii_ecf_gateway": {
+    "email": "gateway@example.com",
+    "password": "REPLACE_WITH_SECRET_PLAINTEXT_VALUE",
+    "base_url": "https://ecf.api.mseller.app"
+  }
+}

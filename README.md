@@ -146,6 +146,13 @@ multiple companies; the per-company API key provides tenant scoping.
 Standalone installations may instead enable custom credentials in each
 company's `ECF Provider Settings`.
 
+An additive fallback for deployments managed through `site_config.json`,
+process environment variables, or secret managers is proposed in the
+[gateway configuration fallback plan](docs/gateway-config-fallback-plan.md).
+The plan preserves this DocType as the primary configuration interface. Its
+example files describe a target interface and are not active runtime
+configuration yet.
+
 ### 3. Per-company provider settings
 
 Create one `ECF Provider Settings` record per company:
