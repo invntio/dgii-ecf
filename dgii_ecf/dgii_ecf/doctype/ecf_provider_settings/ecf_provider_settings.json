@@ -102,7 +102,7 @@
   },
   {
    "default": "https://ecf.api.mseller.app",
-   "description": "Auto-filled from Provider Type. Only override for a self-hosted or alternate gateway.",
+   "description": "Auto-filled when Provider Type changes (see PROVIDER_BASE_URLS in ecf_provider_settings.py). Override only for a self-hosted or alternate gateway.",
    "fieldname": "base_url",
    "fieldtype": "Data",
    "label": "Base URL",

@@ -21,9 +21,20 @@ API_KEY_FIELD = {
     "eCF": "api_key_ecf",
 }
 
+# provider_type Select value -> default gateway base URL. Mirrored in
+# ecf_provider_settings.js so the field updates as soon as a manager (well,
+# System Manager — this field is permlevel 1) changes Provider Type, not only
+# on save.
+PROVIDER_BASE_URLS = {
+    "MSeller": "https://ecf.api.mseller.app",
+}
+
 
 class ECFProviderSettings(Document):
     def validate(self):
+        if self.provider_type and not self.base_url:
+            self.base_url = PROVIDER_BASE_URLS.get(self.provider_type)
+
         country = frappe.db.get_value("Company", self.company, "country")
         if country != "Dominican Republic":
             frappe.throw(
@@ -50,10 +61,27 @@ class ECFProviderSettings(Document):
         else:
             gateway = frappe.get_single("ECF Gateway Account")
             if not (gateway.email and gateway.get_password("password", raise_exception=False)):
+                # use_custom_credentials is permlevel 1 (System Manager only), so a
+                # Condo Manager can never fix this themselves — the detailed message
+                # naming the platform Single and the credentials toggle they can't
+                # see is confusing at best, an internal-config leak at worst. Only
+                # someone who can actually act on it (System Manager) sees it.
+                if "System Manager" in frappe.get_roles():
+                    frappe.throw(
+                        _(
+                            "No gateway login available: configure ECF Gateway Account "
+                            "(platform) or enable custom credentials for this company."
+                        )
+                    )
+                frappe.log_error(
+                    f"ECF Gateway Account has no login configured; blocked enabling "
+                    f"ECF Provider Settings for company {self.company}.",
+                    "ECF Provider Settings: gateway login missing",
+                )
                 frappe.throw(
                     _(
-                        "No gateway login available: configure ECF Gateway Account "
-                        "(platform) or enable custom credentials for this company."
+                        "e-CF is not available for this company yet. Contact support "
+                        "to finish activating it."
                     )
                 )
 

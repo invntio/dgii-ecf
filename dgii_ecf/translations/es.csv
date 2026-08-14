@@ -31,6 +31,7 @@
 "No e-CF log for {0}","No hay registro e-CF para {0}",""
 "No e-CF provider settings for company {0}","No hay configuración de proveedor e-CF para la compañía {0}",""
 "No gateway login available: configure ECF Gateway Account (platform) or enable custom credentials for this company.","No hay inicio de sesión de gateway disponible: configure la Cuenta de Gateway e-CF (plataforma) o habilite credenciales personalizadas para esta compañía.",""
+"e-CF is not available for this company yet. Contact support to finish activating it.","El e-CF todavía no está disponible para esta compañía. Contacta a soporte para terminar de activarlo.",""
 "Payloads","Cargas Enviadas",""
 "Provider Type","Tipo de Proveedor",""
 "QR URL","URL del QR",""
