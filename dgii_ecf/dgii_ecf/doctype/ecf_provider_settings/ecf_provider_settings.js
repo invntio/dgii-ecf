@@ -1,6 +1,31 @@
 // Frappe loads this controller by convention beside the owned DocType.
+// provider_type -> gateway base URL. Only MSeller exists today; add new
+// providers here as they're onboarded (see dgii_ecf/providers/registry.py).
+const PROVIDER_BASE_URLS = {
+	MSeller: "https://ecf.api.mseller.app",
+};
+
 frappe.ui.form.on("ECF Provider Settings", {
+	provider_type(frm) {
+		const base_url = PROVIDER_BASE_URLS[frm.doc.provider_type];
+		if (base_url) {
+			frm.set_value("base_url", base_url);
+		}
+	},
 	refresh(frm) {
+		// These Password fields hold opaque gateway API keys, not user
+		// passwords — the strength meter's zxcvbn crack-time estimate can
+		// overflow orjson's 64-bit int range for long random keys and 500
+		// the whole form (frappe.core.doctype.user.user.test_password_strength).
+		["api_key_testecf", "api_key_certecf", "api_key_ecf", "password"].forEach(
+			(fieldname) => {
+				const field = frm.get_field(fieldname);
+				if (field && field.disable_password_checks) {
+					field.disable_password_checks();
+				}
+			}
+		);
+
 		if (frm.doc.circuit_state === "Open") {
 			frm.dashboard.set_headline_alert(
 				__("Provider calls are paused until {0}. Persisted e-CFs remain safe and will be reconciled automatically.", [

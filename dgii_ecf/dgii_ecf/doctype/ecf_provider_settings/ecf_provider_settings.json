@@ -97,13 +97,16 @@
    "fieldname": "rate_limit_per_second",
    "fieldtype": "Int",
    "label": "API Requests per Second",
+   "permlevel": 1,
    "reqd": 1
   },
   {
    "default": "https://ecf.api.mseller.app",
+   "description": "Auto-filled from Provider Type. Only override for a self-hosted or alternate gateway.",
    "fieldname": "base_url",
    "fieldtype": "Data",
-   "label": "Base URL"
+   "label": "Base URL",
+   "permlevel": 1
   },
   {
    "collapsible": 1,
@@ -193,7 +196,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-08 00:00:01",
+ "modified": "2026-08-14 00:00:00.000000",
  "module": "DGII ECF",
  "name": "ECF Provider Settings",
  "owner": "Administrator",
