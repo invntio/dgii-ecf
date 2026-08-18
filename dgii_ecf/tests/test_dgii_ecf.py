@@ -34,24 +34,40 @@ def _invoice_log_filters(invoice: str) -> dict:
     }
 
 
+def _ensure_company_fiscal_year(company):
+    fiscal_year = frappe.db.get_value(
+        "Fiscal Year",
+        {
+            "year_start_date": ["<=", frappe.utils.today()],
+            "year_end_date": [">=", frappe.utils.today()],
+        },
+        "name",
+    )
+    if fiscal_year:
+        fiscal_year_doc = frappe.get_doc("Fiscal Year", fiscal_year)
+        if not any(row.company == company for row in fiscal_year_doc.companies):
+            fiscal_year_doc.append("companies", {"company": company})
+            fiscal_year_doc.save(ignore_permissions=True)
+
+
 def _ensure_test_company():
-    if frappe.db.exists("Company", COMPANY):
-        return
-    frappe.get_doc({
-        "doctype": "Company", "company_name": COMPANY, "abbr": "ETC",
-        "default_currency": "DOP", "country": "Dominican Republic",
-        "tax_id": "102320705",
-    }).insert(ignore_permissions=True)
+    if not frappe.db.exists("Company", COMPANY):
+        frappe.get_doc({
+            "doctype": "Company", "company_name": COMPANY, "abbr": "ETC",
+            "default_currency": "DOP", "country": "Dominican Republic",
+            "tax_id": "102320705",
+        }).insert(ignore_permissions=True)
+    _ensure_company_fiscal_year(COMPANY)
 
 
 def _ensure_second_test_company():
-    if frappe.db.exists("Company", SECOND_COMPANY):
-        return
-    frappe.get_doc({
-        "doctype": "Company", "company_name": SECOND_COMPANY, "abbr": "ETB2",
-        "default_currency": "DOP", "country": "Dominican Republic",
-        "tax_id": "102320713",
-    }).insert(ignore_permissions=True)
+    if not frappe.db.exists("Company", SECOND_COMPANY):
+        frappe.get_doc({
+            "doctype": "Company", "company_name": SECOND_COMPANY, "abbr": "ETB2",
+            "default_currency": "DOP", "country": "Dominican Republic",
+            "tax_id": "102320713",
+        }).insert(ignore_permissions=True)
+    _ensure_company_fiscal_year(SECOND_COMPANY)
 
 
 def _ensure_test_invoice():
@@ -68,7 +84,10 @@ def _ensure_test_invoice():
     if not frappe.db.exists("Item", "ECF-TEST-SERVICE"):
         frappe.get_doc({"doctype": "Item", "item_code": "ECF-TEST-SERVICE",
             "item_name": "ECF Test Service", "item_group": "All Item Groups",
-            "is_stock_item": 0}).insert(ignore_permissions=True)
+            "is_stock_item": 0, "stock_uom": "Unit",
+            "uoms": [{"uom": "Unit", "conversion_factor": 1}]}).insert(
+                ignore_permissions=True
+            )
     si = frappe.get_doc({
         "doctype": "Sales Invoice", "company": COMPANY,
         "customer": "ECF Test Customer",
@@ -272,8 +291,8 @@ class TestPrinting(IntegrationTestCase):
             is_path=True,
         )
 
-        self.assertIn('class="ri-danger"', html)
-        self.assertIn("not an e-CF printed representation", html)
+        self.assertIn('class="alert alert-danger"', html)
+        self.assertIn("Comprobante fiscal electrónico faltante", html)
 
     def test_draft_without_ecf_renders_neutral_preview_message(self):
         draft = frappe.get_doc("Sales Invoice", self.si.name)
@@ -284,8 +303,8 @@ class TestPrinting(IntegrationTestCase):
             is_path=True,
         )
 
-        self.assertIn('class="ri-notice"', html)
-        self.assertIn("Draft preview", html)
+        self.assertIn('class="alert alert-info"', html)
+        self.assertIn("Vista previa de borrador", html)
 
     def test_billing_reference_is_optional_without_consumer_hook(self):
         with patch.object(frappe, "get_hooks", return_value=[]):
